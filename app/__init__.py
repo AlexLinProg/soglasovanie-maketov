@@ -1,16 +1,19 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask
 
 
-def create_app():
+def create_app(config=None):
     app = Flask(__name__)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     data_dir = os.path.join(root, "data")
     app.config["SECRET_KEY"] = "dev"
+    app.config["MANAGER_PASSWORD"] = "admin"
     app.config["DATA_DIR"] = data_dir
     app.config["DATABASE"] = os.path.join(data_dir, "app.db")
-    os.makedirs(data_dir, exist_ok=True)
+    if config:
+        app.config.update(config)
+    os.makedirs(app.config["DATA_DIR"], exist_ok=True)
 
     from . import db
     db.init_app(app)
@@ -18,8 +21,7 @@ def create_app():
     with app.app_context():
         db.init_db()
 
-    @app.route("/")
-    def index():
-        return render_template("index.html")
+    from . import manager
+    app.register_blueprint(manager.bp)
 
     return app

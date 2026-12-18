@@ -9,7 +9,8 @@
 <body>
   <header class="top">
     {% block header %}
-    <a class="brand" href="/">Согласование макетов</a>
+    <a class="brand" href="{{ url_for('manager.index') }}">Согласование макетов</a>
+    {% if session.manager %}<a href="{{ url_for('manager.logout') }}">Выйти</a>{% endif %}
     {% endblock %}
   </header>
   <main>
