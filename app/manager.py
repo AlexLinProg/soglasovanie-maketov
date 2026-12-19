@@ -47,8 +47,12 @@ def logout():
 @bp.route("/")
 @login_required
 def index():
+    # статус заказа = статус последней версии
     orders = get_db().execute(
-        "SELECT * FROM orders ORDER BY id DESC"
+        "SELECT o.*, v.num AS last_num, v.status AS status, v.uploaded_at AS last_upload"
+        " FROM orders o LEFT JOIN versions v ON v.id = ("
+        "   SELECT id FROM versions WHERE order_id = o.id ORDER BY num DESC LIMIT 1)"
+        " ORDER BY o.id DESC"
     ).fetchall()
     return render_template("index.html", orders=orders)
 

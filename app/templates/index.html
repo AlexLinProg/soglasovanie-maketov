@@ -6,12 +6,17 @@
 </div>
 {% if orders %}
 <table>
-  <tr><th>#</th><th>Заказ</th><th>Клиент</th></tr>
+  <tr><th>#</th><th>Заказ</th><th>Клиент</th><th>Версия</th><th>Статус</th></tr>
   {% for o in orders %}
   <tr>
     <td>{{ o.id }}</td>
     <td><a href="{{ url_for('manager.order', order_id=o.id) }}">{{ o.title }}</a></td>
     <td>{{ o.client }}</td>
+    <td>{{ o.last_num or "" }}</td>
+    <td>
+      {% if o.status %}<span class="status {{ o.status }}">{{ o.status | status_label }}</span>
+      {% else %}<span class="muted">нет макета</span>{% endif %}
+    </td>
   </tr>
   {% endfor %}
 </table>
