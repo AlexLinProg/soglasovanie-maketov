@@ -1,5 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Заказы</h1>
-<p class="muted">Пока пусто.</p>
+<div class="row">
+  <h1>Заказы</h1>
+  <a class="button" href="{{ url_for('manager.new_order') }}">Новый заказ</a>
+</div>
+{% if orders %}
+<table>
+  <tr><th>#</th><th>Заказ</th><th>Клиент</th></tr>
+  {% for o in orders %}
+  <tr>
+    <td>{{ o.id }}</td>
+    <td><a href="{{ url_for('manager.order', order_id=o.id) }}">{{ o.title }}</a></td>
+    <td>{{ o.client }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">Пока пусто. Заведи заказ и загрузи первый макет.</p>
+{% endif %}
 {% endblock %}

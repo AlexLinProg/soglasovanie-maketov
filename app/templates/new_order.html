@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Новый заказ{% endblock %}
+{% block content %}
+<h1>Новый заказ</h1>
+<form method="post" class="card">
+  <label for="title">Что печатаем</label>
+  <input type="text" id="title" name="title" value="{{ request.form.title }}" placeholder="Вывеска 3x1 м, кафе у вокзала" autofocus>
+  <label for="client">Клиент</label>
+  <input type="text" id="client" name="client" value="{{ request.form.client }}" placeholder="ООО Ромашка">
+  <p><button type="submit">Создать</button></p>
+</form>
+{% endblock %}
