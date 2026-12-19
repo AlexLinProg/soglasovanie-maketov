@@ -30,14 +30,14 @@
   {% else %}
   <form method="post" action="{{ url_for('client.approve', token=order.token) }}">
     <input type="hidden" name="version_id" value="{{ current.id }}">
-    <button type="submit" class="big">В печать</button>
-  </form>
-  <hr>
-  <form method="post" action="{{ url_for('client.changes', token=order.token) }}">
-    <input type="hidden" name="version_id" value="{{ current.id }}">
+    <label for="name">Ваше имя</label>
+    <input type="text" id="name" name="name" maxlength="100" placeholder="Анна, администратор">
+    <p><button type="submit" class="big">В печать</button></p>
+    <hr>
     <label for="comment">Или напишите, что поправить</label>
-    <textarea id="comment" name="comment" placeholder="Телефон крупнее, фон светлее"></textarea>
-    <p><button type="submit" class="secondary">Отправить правки</button></p>
+    <textarea id="comment" name="comment" maxlength="5000" placeholder="Телефон крупнее, фон светлее"></textarea>
+    <p><button type="submit" class="secondary"
+               formaction="{{ url_for('client.changes', token=order.token) }}">Отправить правки</button></p>
   </form>
   {% endif %}
 </div>
