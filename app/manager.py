@@ -29,7 +29,11 @@ def login():
         if hmac.compare_digest(password, current_app.config["MANAGER_PASSWORD"]):
             session.clear()
             session["manager"] = True
-            return redirect(url_for("manager.index"))
+            target = request.args.get("next", "")
+            # только свои адреса, чтобы ссылкой не увели на чужой сайт
+            if not target.startswith("/") or target.startswith("//") or "\\" in target:
+                target = url_for("manager.index")
+            return redirect(target)
         flash("Пароль не подошёл")
     return render_template("login.html")
 
