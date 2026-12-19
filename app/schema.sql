@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS versions (
     stored TEXT NOT NULL,
     mime TEXT NOT NULL,
     size INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
     note TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'waiting',
     uploaded_at TEXT NOT NULL,

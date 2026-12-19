@@ -3,11 +3,12 @@ import hmac
 import secrets
 
 from flask import (
-    Blueprint, current_app, flash, redirect, render_template, request,
-    session, url_for,
+    Blueprint, abort, current_app, flash, redirect, render_template, request,
+    send_file, session, url_for,
 )
 
 from .db import get_db, now
+from .files import save_upload, stored_path
 
 bp = Blueprint("manager", __name__)
 
@@ -67,10 +68,55 @@ def new_order():
     return render_template("new_order.html")
 
 
+def get_order(order_id):
+    row = get_db().execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+    if row is None:
+        abort(404)
+    return row
+
+
 @bp.route("/orders/<int:order_id>")
 @login_required
 def order(order_id):
-    row = get_db().execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
-    if row is None:
-        return "Нет такого заказа", 404
-    return render_template("order.html", order=row)
+    row = get_order(order_id)
+    versions = get_db().execute(
+        "SELECT * FROM versions WHERE order_id = ? ORDER BY num DESC", (order_id,)
+    ).fetchall()
+    return render_template("order.html", order=row, versions=versions)
+
+
+@bp.route("/orders/<int:order_id>/upload", methods=["POST"])
+@login_required
+def upload(order_id):
+    get_order(order_id)
+    file = request.files.get("file")
+    if not file or not file.filename:
+        flash("Выбери файл")
+        return redirect(url_for("manager.order", order_id=order_id))
+    db = get_db()
+    num = db.execute(
+        "SELECT COALESCE(MAX(num), 0) + 1 FROM versions WHERE order_id = ?", (order_id,)
+    ).fetchone()[0]
+    info = save_upload(order_id, num, file)
+    if info is None:
+        flash("Такой файл не подойдёт, нужен PDF, PNG или JPG")
+        return redirect(url_for("manager.order", order_id=order_id))
+    db.execute(
+        "INSERT INTO versions (order_id, num, filename, stored, mime, size, sha256, note, uploaded_at)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (order_id, num, info["filename"], info["stored"], info["mime"], info["size"],
+         info["sha256"], request.form.get("note", "").strip(), now()),
+    )
+    db.commit()
+    flash(f"Версия {num} загружена")
+    return redirect(url_for("manager.order", order_id=order_id))
+
+
+@bp.route("/versions/<int:version_id>/file")
+@login_required
+def version_file(version_id):
+    v = get_db().execute("SELECT * FROM versions WHERE id = ?", (version_id,)).fetchone()
+    if v is None:
+        abort(404)
+    return send_file(stored_path(v["order_id"], v["stored"]), mimetype=v["mime"],
+                     download_name=v["filename"])

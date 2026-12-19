@@ -4,4 +4,29 @@
 <p><a href="{{ url_for('manager.index') }}">Все заказы</a></p>
 <h1>{{ order.title }}</h1>
 <p class="muted">{{ order.client }}</p>
+
+<div class="card">
+  <h2>Загрузить версию</h2>
+  <form method="post" action="{{ url_for('manager.upload', order_id=order.id) }}" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg">
+    <label for="note">Что поменялось</label>
+    <input type="text" id="note" name="note" placeholder="Увеличил логотип, поправил телефон">
+    <p><button type="submit">Загрузить</button></p>
+  </form>
+</div>
+
+{% if versions %}
+<h2>Версии</h2>
+<table>
+  <tr><th>Версия</th><th>Файл</th><th>Что поменялось</th><th>Загружена</th></tr>
+  {% for v in versions %}
+  <tr>
+    <td>{{ v.num }}</td>
+    <td><a href="{{ url_for('manager.version_file', version_id=v.id) }}">{{ v.filename }}</a></td>
+    <td>{{ v.note }}</td>
+    <td>{{ v.uploaded_at }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
 {% endblock %}
