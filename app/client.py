@@ -58,3 +58,24 @@ def approve(token):
     db.commit()
     flash("Спасибо! Макет ушёл в печать")
     return redirect(url_for("client.view", token=token))
+
+
+@bp.route("/<token>/changes", methods=["POST"])
+def changes(token):
+    order = order_by_token(token)
+    current = latest_version(order["id"])
+    if current is None or current["status"] != "waiting":
+        return redirect(url_for("client.view", token=token))
+    comment = request.form.get("comment", "").strip()
+    if not comment:
+        flash("Напишите, что поправить")
+        return redirect(url_for("client.view", token=token))
+    db = get_db()
+    db.execute("UPDATE versions SET status = 'changes' WHERE id = ?", (current["id"],))
+    db.execute(
+        "INSERT INTO decisions (version_id, kind, comment, created_at) VALUES (?, 'changes', ?, ?)",
+        (current["id"], comment, now()),
+    )
+    db.commit()
+    flash("Правки отправлены, менеджер пришлёт новую версию")
+    return redirect(url_for("client.view", token=token))

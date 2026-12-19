@@ -25,10 +25,19 @@
 <div class="card">
   {% if current.status == 'approved' %}
   <p class="status approved">Вы согласовали этот макет, он ушёл в печать.</p>
+  {% elif current.status == 'changes' %}
+  <p class="status changes">Правки отправлены. Когда менеджер загрузит новую версию, она появится здесь.</p>
   {% else %}
   <form method="post" action="{{ url_for('client.approve', token=order.token) }}">
     <input type="hidden" name="version_id" value="{{ current.id }}">
     <button type="submit" class="big">В печать</button>
+  </form>
+  <hr>
+  <form method="post" action="{{ url_for('client.changes', token=order.token) }}">
+    <input type="hidden" name="version_id" value="{{ current.id }}">
+    <label for="comment">Или напишите, что поправить</label>
+    <textarea id="comment" name="comment" placeholder="Телефон крупнее, фон светлее"></textarea>
+    <p><button type="submit" class="secondary">Отправить правки</button></p>
   </form>
   {% endif %}
 </div>

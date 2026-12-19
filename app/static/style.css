@@ -119,3 +119,7 @@ button.big { font-size: 1.15em; padding: 12px 28px; }
 .status.waiting { color: var(--muted); }
 .status.approved { color: var(--ok); }
 .status.changes { color: var(--warn); }
+
+.comment { white-space: pre-wrap; margin: 6px 0 0; }
+
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }

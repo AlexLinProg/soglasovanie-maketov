@@ -35,4 +35,15 @@
   {% endfor %}
 </table>
 {% endif %}
+
+{% if decisions %}
+<h2>Ответы клиента</h2>
+{% for d in decisions %}
+<div class="card">
+  <p><b>Версия {{ d.num }}</b>: <span class="status {{ d.kind }}">{{ d.kind | status_label }}</span>
+    <span class="muted">{{ d.created_at }}</span></p>
+  {% if d.comment %}<p class="comment">{{ d.comment }}</p>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
 {% endblock %}

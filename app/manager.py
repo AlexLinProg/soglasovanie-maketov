@@ -83,10 +83,15 @@ def get_order(order_id):
 @login_required
 def order(order_id):
     row = get_order(order_id)
-    versions = get_db().execute(
+    db = get_db()
+    versions = db.execute(
         "SELECT * FROM versions WHERE order_id = ? ORDER BY num DESC", (order_id,)
     ).fetchall()
-    return render_template("order.html", order=row, versions=versions)
+    decisions = db.execute(
+        "SELECT d.*, v.num FROM decisions d JOIN versions v ON v.id = d.version_id"
+        " WHERE v.order_id = ? ORDER BY d.id DESC", (order_id,)
+    ).fetchall()
+    return render_template("order.html", order=row, versions=versions, decisions=decisions)
 
 
 @bp.route("/orders/<int:order_id>/upload", methods=["POST"])
