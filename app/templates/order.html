@@ -5,6 +5,21 @@
 <h1>{{ order.title }}</h1>
 <p class="muted">{{ order.client }}</p>
 
+{% if approved %}
+<div class="card approved-box">
+  <h2>В печать: версия {{ approved.num }}</h2>
+  <p>
+    Согласовал{% if approved.approved_by %} {{ approved.approved_by }}{% endif %}, {{ approved.approved_at }}<br>
+    Файл: {{ approved.filename }}<br>
+    <span class="muted" title="{{ approved.sha256 }}">sha256: {{ approved.sha256[:16] }}...</span>
+  </p>
+  {% if versions and versions[0].num != approved.num %}
+  <p class="status changes">После согласования загрузили версию {{ versions[0].num }}, её клиент ещё не согласовал.</p>
+  {% endif %}
+  <a class="button" href="{{ url_for('manager.version_file', version_id=approved.id, download=1) }}">Скачать согласованный файл</a>
+</div>
+{% endif %}
+
 <div class="card">
   <label for="link">Ссылка для клиента</label>
   <input type="text" id="link" readonly value="{{ url_for('client.view', token=order.token, _external=True) }}">

@@ -95,7 +95,13 @@ def order(order_id):
         "SELECT d.*, v.num FROM decisions d JOIN versions v ON v.id = d.version_id"
         " WHERE v.order_id = ? ORDER BY d.id DESC", (order_id,)
     ).fetchall()
-    return render_template("order.html", order=row, versions=versions, decisions=decisions)
+    approved = db.execute(
+        "SELECT v.*, d.name AS approved_by, d.created_at AS approved_at"
+        " FROM versions v JOIN decisions d ON d.version_id = v.id AND d.kind = 'approved'"
+        " WHERE v.order_id = ? ORDER BY v.num DESC LIMIT 1", (order_id,)
+    ).fetchone()
+    return render_template("order.html", order=row, versions=versions,
+                           decisions=decisions, approved=approved)
 
 
 @bp.route("/orders/<int:order_id>/upload", methods=["POST"])
@@ -132,4 +138,4 @@ def version_file(version_id):
     if v is None:
         abort(404)
     return send_file(stored_path(v["order_id"], v["stored"]), mimetype=v["mime"],
-                     download_name=v["filename"])
+                     download_name=v["filename"], as_attachment="download" in request.args)
