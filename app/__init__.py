@@ -2,6 +2,12 @@ import os
 
 from flask import Flask
 
+STATUS_LABELS = {
+    "waiting": "Ждёт ответа",
+    "approved": "Согласовано",
+    "changes": "Нужны правки",
+}
+
 
 def create_app(config=None):
     app = Flask(__name__)
@@ -24,5 +30,9 @@ def create_app(config=None):
     from . import client, manager
     app.register_blueprint(manager.bp)
     app.register_blueprint(client.bp)
+
+    @app.template_filter("status_label")
+    def status_label(status):
+        return STATUS_LABELS.get(status, status)
 
     return app

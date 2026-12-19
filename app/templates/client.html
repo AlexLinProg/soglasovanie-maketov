@@ -21,6 +21,17 @@
   {% endif %}
 </div>
 <p><a href="{{ file_url }}" target="_blank">Открыть файл целиком</a></p>
+
+<div class="card">
+  {% if current.status == 'approved' %}
+  <p class="status approved">Вы согласовали этот макет, он ушёл в печать.</p>
+  {% else %}
+  <form method="post" action="{{ url_for('client.approve', token=order.token) }}">
+    <input type="hidden" name="version_id" value="{{ current.id }}">
+    <button type="submit" class="big">В печать</button>
+  </form>
+  {% endif %}
+</div>
 {% else %}
 <p>Макет ещё не загрузили, загляните чуть позже.</p>
 {% endif %}

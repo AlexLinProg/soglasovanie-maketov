@@ -23,13 +23,14 @@
 {% if versions %}
 <h2>Версии</h2>
 <table>
-  <tr><th>Версия</th><th>Файл</th><th>Что поменялось</th><th>Загружена</th></tr>
+  <tr><th>Версия</th><th>Файл</th><th>Что поменялось</th><th>Загружена</th><th>Статус</th></tr>
   {% for v in versions %}
   <tr>
     <td>{{ v.num }}</td>
     <td><a href="{{ url_for('manager.version_file', version_id=v.id) }}">{{ v.filename }}</a></td>
     <td>{{ v.note }}</td>
     <td>{{ v.uploaded_at }}</td>
+    <td><span class="status {{ v.status }}">{{ v.status | status_label }}</span></td>
   </tr>
   {% endfor %}
 </table>

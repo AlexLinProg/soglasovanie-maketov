@@ -1,6 +1,8 @@
-from flask import Blueprint, abort, render_template, send_file
+from flask import (
+    Blueprint, abort, flash, redirect, render_template, request, send_file, url_for,
+)
 
-from .db import get_db
+from .db import get_db, now
 from .files import stored_path
 
 bp = Blueprint("client", __name__, url_prefix="/m")
@@ -11,6 +13,12 @@ def order_by_token(token):
     if row is None:
         abort(404)
     return row
+
+
+def latest_version(order_id):
+    return get_db().execute(
+        "SELECT * FROM versions WHERE order_id = ? ORDER BY num DESC LIMIT 1", (order_id,)
+    ).fetchone()
 
 
 @bp.route("/<token>")
@@ -33,3 +41,20 @@ def file(token, num):
         abort(404)
     return send_file(stored_path(order["id"], v["stored"]), mimetype=v["mime"],
                      download_name=v["filename"])
+
+
+@bp.route("/<token>/approve", methods=["POST"])
+def approve(token):
+    order = order_by_token(token)
+    current = latest_version(order["id"])
+    if current is None or current["status"] != "waiting":
+        return redirect(url_for("client.view", token=token))
+    db = get_db()
+    db.execute("UPDATE versions SET status = 'approved' WHERE id = ?", (current["id"],))
+    db.execute(
+        "INSERT INTO decisions (version_id, kind, created_at) VALUES (?, 'approved', ?)",
+        (current["id"], now()),
+    )
+    db.commit()
+    flash("Спасибо! Макет ушёл в печать")
+    return redirect(url_for("client.view", token=token))
