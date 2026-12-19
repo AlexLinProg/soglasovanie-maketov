@@ -4,6 +4,7 @@
 <div class="card narrow">
   <h1>Вход для менеджера</h1>
   <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <label for="password">Пароль</label>
     <input type="password" id="password" name="password" autofocus>
     <p><button type="submit">Войти</button></p>

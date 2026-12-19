@@ -3,6 +3,7 @@
 {% block content %}
 <h1>Новый заказ</h1>
 <form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
   <label for="title">Что печатаем</label>
   <input type="text" id="title" name="title" value="{{ request.form.title }}" placeholder="Вывеска 3x1 м, кафе у вокзала" autofocus>
   <label for="client">Клиент</label>

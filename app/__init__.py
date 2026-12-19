@@ -21,8 +21,9 @@ def create_app(config=None):
         app.config.update(config)
     os.makedirs(app.config["DATA_DIR"], exist_ok=True)
 
-    from . import db
+    from . import csrf, db
     db.init_app(app)
+    csrf.init_app(app)
 
     with app.app_context():
         db.init_db()

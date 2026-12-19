@@ -29,6 +29,7 @@
   <p class="status changes">Правки отправлены. Когда менеджер загрузит новую версию, она появится здесь.</p>
   {% else %}
   <form method="post" action="{{ url_for('client.approve', token=order.token) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <input type="hidden" name="version_id" value="{{ current.id }}">
     <label for="name">Ваше имя</label>
     <input type="text" id="name" name="name" maxlength="100" placeholder="Анна, администратор">
