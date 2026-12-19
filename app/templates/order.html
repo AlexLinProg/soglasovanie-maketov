@@ -6,6 +6,11 @@
 <p class="muted">{{ order.client }}</p>
 
 <div class="card">
+  <label for="link">Ссылка для клиента</label>
+  <input type="text" id="link" readonly value="{{ url_for('client.view', token=order.token, _external=True) }}">
+</div>
+
+<div class="card">
   <h2>Загрузить версию</h2>
   <form method="post" action="{{ url_for('manager.upload', order_id=order.id) }}" enctype="multipart/form-data">
     <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg">

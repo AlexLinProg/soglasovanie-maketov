@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Макет: {{ order.title }}{% endblock %}
+{% block header %}
+<span class="brand">Согласование макета</span>
+{% endblock %}
+{% block content %}
+<h1>{{ order.title }}</h1>
+
+{% if current %}
+<p class="muted">
+  Версия {{ current.num }} от {{ current.uploaded_at }}
+  {% if current.note %}<br>{{ current.note }}{% endif %}
+</p>
+
+{% set file_url = url_for('client.file', token=order.token, num=current.num) %}
+<div class="preview">
+  {% if current.mime == 'application/pdf' %}
+  <iframe src="{{ file_url }}" title="Макет"></iframe>
+  {% else %}
+  <img src="{{ file_url }}" alt="Макет, версия {{ current.num }}">
+  {% endif %}
+</div>
+<p><a href="{{ file_url }}" target="_blank">Открыть файл целиком</a></p>
+{% else %}
+<p>Макет ещё не загрузили, загляните чуть позже.</p>
+{% endif %}
+{% endblock %}

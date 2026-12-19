@@ -21,7 +21,8 @@ def create_app(config=None):
     with app.app_context():
         db.init_db()
 
-    from . import manager
+    from . import client, manager
     app.register_blueprint(manager.bp)
+    app.register_blueprint(client.bp)
 
     return app
