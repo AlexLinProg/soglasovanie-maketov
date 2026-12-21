@@ -17,13 +17,15 @@ def create_app(config=None):
     app.config["MANAGER_PASSWORD"] = "admin"
     app.config["DATA_DIR"] = data_dir
     app.config["DATABASE"] = os.path.join(data_dir, "app.db")
+    app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
     if config:
         app.config.update(config)
     os.makedirs(app.config["DATA_DIR"], exist_ok=True)
 
-    from . import csrf, db
+    from . import csrf, db, errors
     db.init_app(app)
     csrf.init_app(app)
+    errors.init_app(app)
 
     with app.app_context():
         db.init_db()
