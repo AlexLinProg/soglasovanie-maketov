@@ -42,6 +42,19 @@
   </form>
   {% endif %}
 </div>
+
+{% if versions | length > 1 %}
+<h2>Прошлые версии</h2>
+<ul class="history">
+  {% for v in versions[1:] %}
+  <li>
+    <a href="{{ url_for('client.file', token=order.token, num=v.num) }}" target="_blank">Версия {{ v.num }}</a>
+    <span class="muted">{{ v.uploaded_at }}</span>
+    <span class="status {{ v.status }}">{{ v.status | status_label }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
 {% else %}
 <p>Макет ещё не загрузили, загляните чуть позже.</p>
 {% endif %}

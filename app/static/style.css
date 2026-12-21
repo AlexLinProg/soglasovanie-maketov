@@ -125,4 +125,7 @@ button.big { font-size: 1.15em; padding: 12px 28px; }
 .approved-box { border-color: var(--ok); border-width: 2px; }
 .approved-box h2 { margin-top: 0; color: var(--ok); }
 
+.history { padding-left: 18px; }
+.history li { margin: 4px 0; }
+
 hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
