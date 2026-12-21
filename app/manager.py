@@ -118,7 +118,7 @@ def upload(order_id):
     ).fetchone()[0]
     info = save_upload(order_id, num, file)
     if info is None:
-        flash("Такой файл не подойдёт, нужен PDF, PNG или JPG")
+        flash("Такой файл не подойдёт, нужен PDF, PNG, JPG или WEBP")
         return redirect(url_for("manager.order", order_id=order_id))
     db.execute(
         "INSERT INTO versions (order_id, num, filename, stored, mime, size, sha256, note, uploaded_at)"
