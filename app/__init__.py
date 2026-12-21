@@ -2,6 +2,8 @@ import os
 
 from flask import Flask
 
+from .config import from_env
+
 STATUS_LABELS = {
     "waiting": "Ждёт ответа",
     "approved": "Согласовано",
@@ -11,15 +13,11 @@ STATUS_LABELS = {
 
 def create_app(config=None):
     app = Flask(__name__)
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    data_dir = os.path.join(root, "data")
-    app.config["SECRET_KEY"] = "dev"
-    app.config["MANAGER_PASSWORD"] = "admin"
-    app.config["DATA_DIR"] = data_dir
-    app.config["DATABASE"] = os.path.join(data_dir, "app.db")
-    app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
+    app.config.update(from_env())
     if config:
         app.config.update(config)
+    if not app.config["MANAGER_PASSWORD"]:
+        raise RuntimeError("Задай MANAGER_PASSWORD в .env, без него в кабинет не войти")
     os.makedirs(app.config["DATA_DIR"], exist_ok=True)
 
     from . import csrf, db, errors
