@@ -4,6 +4,20 @@
   <h1>Заказы</h1>
   <a class="button" href="{{ url_for('manager.new_order') }}">Новый заказ</a>
 </div>
+
+<form class="filters" method="get" action="{{ url_for('manager.index') }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Номер, заказ или клиент">
+  <select name="status">
+    <option value="">Все статусы</option>
+    {% for key, label in labels.items() %}
+    <option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+    <option value="none" {% if status == 'none' %}selected{% endif %}>Нет макета</option>
+  </select>
+  <button type="submit" class="secondary">Найти</button>
+  {% if q or status %}<a href="{{ url_for('manager.index') }}">Сбросить</a>{% endif %}
+</form>
+
 {% if orders %}
 <table>
   <tr><th>#</th><th>Заказ</th><th>Клиент</th><th>Версия</th><th>Статус</th></tr>
@@ -20,6 +34,8 @@
   </tr>
   {% endfor %}
 </table>
+{% elif q or status %}
+<p class="muted">Ничего не нашлось.</p>
 {% else %}
 <p class="muted">Пока пусто. Заведи заказ и загрузи первый макет.</p>
 {% endif %}

@@ -38,6 +38,25 @@ a { color: var(--accent); }
     color: var(--text);
 }
 
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.filters input,
+.filters select {
+    width: auto;
+    margin: 0;
+}
+
+.filters input[type="search"] {
+    flex: 1;
+    min-width: 200px;
+}
+
 .brand .logo {
     max-height: 36px;
     max-width: 140px;

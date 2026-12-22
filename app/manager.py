@@ -7,6 +7,7 @@ from flask import (
     send_file, session, url_for,
 )
 
+from . import STATUS_LABELS
 from .db import get_db, now
 from .files import save_upload, stored_path
 
@@ -54,7 +55,21 @@ def index():
         "   SELECT id FROM versions WHERE order_id = o.id ORDER BY num DESC LIMIT 1)"
         " ORDER BY o.id DESC"
     ).fetchall()
-    return render_template("index.html", orders=orders)
+
+    # LIKE в sqlite не понимает регистр кириллицы, поэтому фильтрую тут,
+    # заказов у мастерской не миллионы
+    q = request.args.get("q", "").strip()
+    status = request.args.get("status", "")
+    if q:
+        needle = q.casefold()
+        orders = [o for o in orders
+                  if needle in f"{o['id']} {o['title']} {o['client']}".casefold()]
+    if status == "none":
+        orders = [o for o in orders if o["status"] is None]
+    elif status in STATUS_LABELS:
+        orders = [o for o in orders if o["status"] == status]
+    return render_template("index.html", orders=orders, q=q, status=status,
+                           labels=STATUS_LABELS)
 
 
 @bp.route("/orders/new", methods=["GET", "POST"])
