@@ -9,7 +9,7 @@
 <div class="card approved-box">
   <h2>В печать: версия {{ approved.num }}</h2>
   <p>
-    Согласовал{% if approved.approved_by %} {{ approved.approved_by }}{% endif %}, {{ approved.approved_at }}<br>
+    Согласовал{% if approved.approved_by %} {{ approved.approved_by }}{% endif %}, {{ approved.approved_at | dt }}<br>
     Файл: {{ approved.filename }}<br>
     <span class="muted" title="{{ approved.sha256 }}">sha256: {{ approved.sha256[:16] }}...</span>
   </p>
@@ -45,7 +45,7 @@
     <td>{{ v.num }}</td>
     <td><a href="{{ url_for('manager.version_file', version_id=v.id) }}">{{ v.filename }}</a></td>
     <td>{{ v.note }}</td>
-    <td>{{ v.uploaded_at }}</td>
+    <td>{{ v.uploaded_at | dt }}</td>
     <td><span class="status {{ v.status }}">{{ v.status | status_label }}</span></td>
   </tr>
   {% endfor %}
@@ -57,7 +57,7 @@
 {% for d in decisions %}
 <div class="card">
   <p><b>Версия {{ d.num }}</b>: <span class="status {{ d.kind }}">{{ d.kind | status_label }}</span>
-    <span class="muted">{{ d.created_at }}{% if d.name %}, {{ d.name }}{% endif %}</span></p>
+    <span class="muted">{{ d.created_at | dt }}{% if d.name %}, {{ d.name }}{% endif %}</span></p>
   {% if d.comment %}<p class="comment">{{ d.comment }}</p>{% endif %}
 </div>
 {% endfor %}

@@ -12,7 +12,7 @@
 
 {% if current %}
 <p class="muted">
-  Версия {{ current.num }} от {{ current.uploaded_at }}
+  Версия {{ current.num }} от {{ current.uploaded_at | dt }}
   {% if current.note %}<br>{{ current.note }}{% endif %}
 </p>
 
@@ -53,7 +53,7 @@
   {% for v in versions[1:] %}
   <li>
     <a href="{{ url_for('client.file', token=order.token, num=v.num) }}" target="_blank">Версия {{ v.num }}</a>
-    <span class="muted">{{ v.uploaded_at }}</span>
+    <span class="muted">{{ v.uploaded_at | dt }}</span>
     <span class="status {{ v.status }}">{{ v.status | status_label }}</span>
   </li>
   {% endfor %}

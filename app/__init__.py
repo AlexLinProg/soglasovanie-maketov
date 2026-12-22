@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timezone
 
 from flask import Flask
 
@@ -36,5 +37,18 @@ def create_app(config=None):
     @app.template_filter("status_label")
     def status_label(status):
         return STATUS_LABELS.get(status, status)
+
+    @app.template_filter("dt")
+    def local_time(value):
+        # в базе время в UTC, показываем в поясе мастерской
+        if not value:
+            return ""
+        try:
+            moment = datetime.fromisoformat(value)
+        except ValueError:
+            return value
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=timezone.utc)
+        return moment.astimezone(app.config["TIMEZONE"]).strftime("%d.%m.%Y %H:%M")
 
     return app

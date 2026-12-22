@@ -1,6 +1,8 @@
 import os
 import re
 import secrets
+from datetime import timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -22,7 +24,16 @@ def from_env():
         "STUDIO_LOGO": os.environ.get("STUDIO_LOGO", ""),
         "STUDIO_CONTACT": os.environ.get("STUDIO_CONTACT", ""),
         "ACCENT_COLOR": accent(os.environ.get("ACCENT_COLOR", "")),
+        "TIMEZONE": zone(os.environ.get("TIMEZONE", "Europe/Moscow")),
     }
+
+
+def zone(name):
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        print(f"Не знаю часовой пояс {name}, показываю время по UTC")
+        return timezone.utc
 
 
 def accent(value):
