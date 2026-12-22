@@ -30,9 +30,17 @@ a { color: var(--accent); }
 }
 
 .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 600;
     text-decoration: none;
     color: var(--text);
+}
+
+.brand .logo {
+    max-height: 36px;
+    max-width: 140px;
 }
 
 main {

@@ -3,13 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Согласование макетов{% endblock %}</title>
+  <title>{% block title %}{{ studio.name }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>:root { --accent: {{ studio.accent }}; }</style>
 </head>
 <body>
   <header class="top">
     {% block header %}
-    <a class="brand" href="{{ url_for('manager.index') }}">Согласование макетов</a>
+    <a class="brand" href="{{ url_for('manager.index') }}">
+      {% if studio.has_logo %}<img class="logo" src="{{ url_for('brand.logo') }}" alt="">{% endif %}
+      {{ studio.name }}
+    </a>
     {% if session.manager %}<a href="{{ url_for('manager.logout') }}">Выйти</a>{% endif %}
     {% endblock %}
   </header>

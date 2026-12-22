@@ -1,4 +1,5 @@
 import os
+import re
 import secrets
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,4 +18,15 @@ def from_env():
         "DATA_DIR": data_dir,
         "DATABASE": os.path.join(data_dir, "app.db"),
         "MAX_CONTENT_LENGTH": int(os.environ.get("MAX_UPLOAD_MB", "50")) * 1024 * 1024,
+        "STUDIO_NAME": os.environ.get("STUDIO_NAME", "Согласование макетов"),
+        "STUDIO_LOGO": os.environ.get("STUDIO_LOGO", ""),
+        "STUDIO_CONTACT": os.environ.get("STUDIO_CONTACT", ""),
+        "ACCENT_COLOR": accent(os.environ.get("ACCENT_COLOR", "")),
     }
+
+
+def accent(value):
+    value = value.strip()
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+        return value
+    return "#2f6fde"

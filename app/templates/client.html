@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Макет: {{ order.title }}{% endblock %}
 {% block header %}
-<span class="brand">Согласование макета</span>
+<span class="brand">
+  {% if studio.has_logo %}<img class="logo" src="{{ url_for('brand.logo') }}" alt="">{% endif %}
+  {{ studio.name }}
+</span>
+{% if studio.contact %}<span class="muted">{{ studio.contact }}</span>{% endif %}
 {% endblock %}
 {% block content %}
 <h1>{{ order.title }}</h1>

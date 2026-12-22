@@ -28,9 +28,10 @@ def create_app(config=None):
     with app.app_context():
         db.init_db()
 
-    from . import client, manager
+    from . import brand, client, manager
     app.register_blueprint(manager.bp)
     app.register_blueprint(client.bp)
+    app.register_blueprint(brand.bp)
 
     @app.template_filter("status_label")
     def status_label(status):
