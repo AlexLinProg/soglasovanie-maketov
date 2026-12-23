@@ -46,11 +46,16 @@ def save_upload(order_id, num, file):
     data = file.read()
     if not looks_like(data, ALLOWED[ext]):
         return None
+    return store_bytes(order_id, num, file.filename, data)
+
+
+def store_bytes(order_id, num, filename, data):
+    ext = extension(filename)
     stored = f"{num}-{secrets.token_hex(6)}.{ext}"
     with open(os.path.join(upload_dir(order_id), stored), "wb") as f:
         f.write(data)
     return {
-        "filename": file.filename,
+        "filename": filename,
         "stored": stored,
         "mime": ALLOWED[ext],
         "size": len(data),

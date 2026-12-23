@@ -21,8 +21,9 @@ def create_app(config=None):
         raise RuntimeError("Задай MANAGER_PASSWORD в .env, без него в кабинет не войти")
     os.makedirs(app.config["DATA_DIR"], exist_ok=True)
 
-    from . import csrf, db, errors
+    from . import csrf, db, demo, errors
     db.init_app(app)
+    demo.init_app(app)
     csrf.init_app(app)
     errors.init_app(app)
 
