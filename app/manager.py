@@ -1,6 +1,8 @@
 import functools
 import hmac
+import os
 import secrets
+import sqlite3
 
 from flask import (
     Blueprint, abort, current_app, flash, redirect, render_template, request,
@@ -135,13 +137,19 @@ def upload(order_id):
     if info is None:
         flash("Такой файл не подойдёт, нужен PDF, PNG, JPG или WEBP")
         return redirect(url_for("manager.order", order_id=order_id))
-    db.execute(
-        "INSERT INTO versions (order_id, num, filename, stored, mime, size, sha256, note, uploaded_at)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (order_id, num, info["filename"], info["stored"], info["mime"], info["size"],
-         info["sha256"], request.form.get("note", "").strip(), now()),
-    )
-    db.commit()
+    try:
+        db.execute(
+            "INSERT INTO versions (order_id, num, filename, stored, mime, size, sha256, note, uploaded_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (order_id, num, info["filename"], info["stored"], info["mime"], info["size"],
+             info["sha256"], request.form.get("note", "").strip(), now()),
+        )
+        db.commit()
+    except sqlite3.IntegrityError:
+        # кто-то загрузил версию с тем же номером секундой раньше
+        os.remove(stored_path(order_id, info["stored"]))
+        flash("Одновременно загрузили другую версию, обнови страницу и попробуй ещё раз")
+        return redirect(url_for("manager.order", order_id=order_id))
     flash(f"Версия {num} загружена")
     return redirect(url_for("manager.order", order_id=order_id))
 

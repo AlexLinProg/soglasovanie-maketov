@@ -64,6 +64,30 @@ def test_versions_are_numbered(manager):
     assert "крупнее" in page
 
 
+def test_same_version_number_at_once(app, manager, monkeypatch):
+    order_id = manager.create_order()
+    manager.upload(order_id)
+    # имитирую гонку: номер посчитан до того, как соседняя загрузка записалась
+    import app.manager as views
+    real_get_db = views.get_db
+
+    class StaleMax:
+        def __init__(self, db):
+            self.db = db
+
+        def execute(self, sql, *args):
+            if "MAX(num)" in sql:
+                return self.db.execute("SELECT 1")
+            return self.db.execute(sql, *args)
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+    monkeypatch.setattr(views, "get_db", lambda: StaleMax(real_get_db()))
+    r = manager.upload(order_id)
+    assert "Одновременно загрузили" in r.get_data(as_text=True)
+
+
 def test_upload_without_file(manager):
     order_id = manager.create_order()
     r = manager.c.post(f"/orders/{order_id}/upload", data={"csrf": manager.csrf()},
