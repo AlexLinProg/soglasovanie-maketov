@@ -22,8 +22,27 @@
 
 <div class="card">
   <label for="link">Ссылка для клиента</label>
-  <input type="text" id="link" readonly value="{{ url_for('client.view', token=order.token, _external=True) }}">
+  <div class="copy">
+    <input type="text" id="link" readonly value="{{ url_for('client.view', token=order.token, _external=True) }}">
+    <button type="button" class="secondary" id="copy">Скопировать</button>
+  </div>
+  <p class="muted">Отправь её клиенту в мессенджер или на почту, пароль ему не нужен.</p>
 </div>
+<script>
+  document.getElementById("copy").addEventListener("click", function () {
+    var link = document.getElementById("link");
+    var button = this;
+    link.select();
+    // clipboard есть только на https, на http выручает старый способ
+    var done = navigator.clipboard
+      ? navigator.clipboard.writeText(link.value).catch(function () { document.execCommand("copy"); })
+      : Promise.resolve(document.execCommand("copy"));
+    done.then(function () {
+      button.textContent = "Скопировано";
+      setTimeout(function () { button.textContent = "Скопировать"; }, 1500);
+    });
+  });
+</script>
 
 <div class="card">
   <h2>Загрузить версию</h2>

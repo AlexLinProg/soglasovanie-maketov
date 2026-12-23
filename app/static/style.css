@@ -57,6 +57,16 @@ a { color: var(--accent); }
     min-width: 200px;
 }
 
+.copy {
+    display: flex;
+    gap: 8px;
+}
+
+.copy input {
+    flex: 1;
+    margin: 0;
+}
+
 .brand .logo {
     max-height: 36px;
     max-width: 140px;
