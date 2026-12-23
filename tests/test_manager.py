@@ -1,0 +1,104 @@
+import pytest
+
+from app import create_app
+
+from conftest import Manager
+
+
+def test_without_login_sends_to_login(app):
+    r = app.test_client().get("/")
+    assert r.status_code == 302
+    assert "/login" in r.headers["Location"]
+
+
+def test_wrong_password(app):
+    m = Manager(app.test_client())
+    r = m.login("nope")
+    assert "Пароль не подошёл" in r.get_data(as_text=True)
+    assert m.c.get("/").status_code == 302
+
+
+def test_after_login_back_to_page(app):
+    r = Manager(app.test_client()).login(next_url="/orders/new")
+    assert r.headers["Location"].endswith("/orders/new")
+
+
+@pytest.mark.parametrize("target", ["//evil.example", "https://evil.example", "/\\evil.example"])
+def test_login_does_not_redirect_outside(app, target):
+    r = Manager(app.test_client()).login(next_url=target)
+    assert r.headers["Location"] == "/"
+
+
+def test_empty_password_not_allowed(tmp_path):
+    with pytest.raises(RuntimeError):
+        create_app({"MANAGER_PASSWORD": "", "DATA_DIR": str(tmp_path),
+                    "DATABASE": str(tmp_path / "x.db")})
+
+
+def test_post_without_csrf(app):
+    r = app.test_client().post("/login", data={"password": "secret"})
+    assert r.status_code == 400
+
+
+def test_create_order(manager):
+    order_id = manager.create_order("Баннер 3x1", "Шиномонтаж")
+    assert "Баннер 3x1" in manager.page(order_id)
+    index = manager.c.get("/").get_data(as_text=True)
+    assert "Шиномонтаж" in index and "нет макета" in index
+
+
+def test_order_needs_title(manager):
+    r = manager.c.post("/orders/new", data={"title": " ", "csrf": manager.csrf()})
+    assert "Нужно название заказа" in r.get_data(as_text=True)
+
+
+def test_unknown_order(manager):
+    assert manager.c.get("/orders/999").status_code == 404
+
+
+def test_versions_are_numbered(manager):
+    order_id = manager.create_order()
+    assert "Версия 1 загружена" in manager.upload(order_id).get_data(as_text=True)
+    assert "Версия 2 загружена" in manager.upload(order_id, note="крупнее").get_data(as_text=True)
+    page = manager.page(order_id)
+    assert "крупнее" in page
+
+
+def test_upload_without_file(manager):
+    order_id = manager.create_order()
+    r = manager.c.post(f"/orders/{order_id}/upload", data={"csrf": manager.csrf()},
+                       follow_redirects=True)
+    assert "Выбери файл" in r.get_data(as_text=True)
+
+
+def test_search_ignores_case(manager):
+    manager.create_order("Вывеска АПТЕКА", "ООО Ромашка")
+    manager.create_order("Визитки", "Кафе")
+    page = manager.c.get("/?q=аптека").get_data(as_text=True)
+    assert "Вывеска АПТЕКА" in page and "Кафе" not in page
+    page = manager.c.get("/?q=РОМАШКА").get_data(as_text=True)
+    assert "Вывеска АПТЕКА" in page
+    assert "Ничего не нашлось" in manager.c.get("/?q=zzz").get_data(as_text=True)
+
+
+def test_status_filter(manager, order, customer):
+    manager.create_order("Без макета", "Кто-то")
+    customer.approve()
+    page = manager.c.get("/?status=approved").get_data(as_text=True)
+    assert "Визитки" in page and "Без макета" not in page
+    page = manager.c.get("/?status=none").get_data(as_text=True)
+    assert "Без макета" in page and "Визитки" not in page
+
+
+def test_download_approved_file(manager, order, customer):
+    customer.approve("Анна")
+    page = manager.page(order[0])
+    assert "В печать: версия 1" in page and "Анна" in page
+    r = manager.c.get("/versions/1/file?download=1")
+    assert r.status_code == 200
+    assert r.headers["Content-Disposition"].startswith("attachment")
+
+
+def test_logout(manager):
+    manager.c.get("/logout")
+    assert manager.c.get("/").status_code == 302
