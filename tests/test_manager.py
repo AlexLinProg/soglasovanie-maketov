@@ -123,6 +123,17 @@ def test_download_approved_file(manager, order, customer):
     assert r.headers["Content-Disposition"].startswith("attachment")
 
 
+def test_client_link_behind_proxy(tmp_path):
+    app = create_app({"MANAGER_PASSWORD": "secret", "SECRET_KEY": "test", "BEHIND_PROXY": True,
+                      "DATA_DIR": str(tmp_path), "DATABASE": str(tmp_path / "x.db")})
+    m = Manager(app.test_client())
+    m.login()
+    order_id = m.create_order()
+    page = m.c.get(f"/orders/{order_id}", headers={
+        "X-Forwarded-Proto": "https", "X-Forwarded-Host": "maket.example.ru"}).get_data(as_text=True)
+    assert 'value="https://maket.example.ru/m/' in page
+
+
 def test_logout(manager):
     manager.c.get("/logout")
     assert manager.c.get("/").status_code == 302

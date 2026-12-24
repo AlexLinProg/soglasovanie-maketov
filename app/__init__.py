@@ -2,6 +2,7 @@ import os
 from datetime import datetime, timezone
 
 from flask import Flask
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import from_env
 
@@ -20,6 +21,9 @@ def create_app(config=None):
     if not app.config["MANAGER_PASSWORD"]:
         raise RuntimeError("Задай MANAGER_PASSWORD в .env, без него в кабинет не войти")
     os.makedirs(app.config["DATA_DIR"], exist_ok=True)
+    if app.config.get("BEHIND_PROXY"):
+        # за nginx: ссылка для клиента должна быть https и с настоящим доменом
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     from . import csrf, db, demo, errors
     db.init_app(app)

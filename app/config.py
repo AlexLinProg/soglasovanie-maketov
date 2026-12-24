@@ -25,6 +25,7 @@ def from_env():
         "STUDIO_CONTACT": os.environ.get("STUDIO_CONTACT", ""),
         "ACCENT_COLOR": accent(os.environ.get("ACCENT_COLOR", "")),
         "TIMEZONE": zone(os.environ.get("TIMEZONE", "Europe/Moscow")),
+        "BEHIND_PROXY": os.environ.get("BEHIND_PROXY") == "1",
     }
 
 
