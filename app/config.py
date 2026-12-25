@@ -4,10 +4,14 @@ import secrets
 from datetime import timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from dotenv import load_dotenv
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def from_env():
+    # .env читаю тут, а не в run.py, чтобы его видели и gunicorn, и команды flask
+    load_dotenv(os.path.join(ROOT, ".env"))
     data_dir = os.environ.get("DATA_DIR") or os.path.join(ROOT, "data")
     secret = os.environ.get("SECRET_KEY")
     if not secret:

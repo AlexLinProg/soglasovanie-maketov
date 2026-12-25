@@ -75,6 +75,14 @@ def test_logo_only_pictures(app, customer):
     assert customer.c.get("/brand/logo").status_code == 404
 
 
+def test_env_file_is_read(monkeypatch):
+    import app.config as config
+    seen = []
+    monkeypatch.setattr(config, "load_dotenv", seen.append)
+    config.from_env()
+    assert seen == [config.os.path.join(config.ROOT, ".env")]
+
+
 def test_accent_color():
     assert accent("#AA3300") == "#AA3300"
     assert accent("red; } body { display: none") == "#2f6fde"
